@@ -1,12 +1,45 @@
 # Cinemory — submission state
 
-_Last updated: 2026-08-03. Deadline: 2026-08-03 5:00pm EDT. $10k. Greece-eligible._
+_Last updated: 2026-08-13. Submitted 2026-08-03; judging closed 2026-08-11._
+_Result: **Winner, Feedback prize.**_
 
 > **How to read this file.** It is an append-log, newest entry first. Only the
 > top entry describes the project as it stands; every entry below it is dated
 > history kept for the reasoning, and its numbers, checklists and open blockers
 > were true on that date and are very likely superseded. If two entries
 > disagree, the higher one wins.
+
+## 2026-08-13: won the Feedback prize, live generation retired (canonical)
+
+Judging closed 2026-08-11. **Cinemory won the Feedback prize**
+(<https://devpost.com/software/cinemory>). ClaimScene, the sibling entry, did
+not place.
+
+Closed the infrastructure out the same day. What was actually costing money was
+not the storage, which is worth checking before anyone tears anything down
+again: the two B2 buckets hold 0.86 GB between them, about half a cent a month,
+inside Backblaze's 10 GB free tier. The bill was 62 old container images in
+Artifact Registry, 15 GB, roughly $1.40 a month, while exactly two were in use.
+
+So the teardown was narrow and the live surfaces stayed up:
+
+- **Old container images deleted**, keeping the serving image and one rollback
+  target per service.
+- **Live generation unwired**, in `deploy/deploy-cloudrun.sh` rather than by
+  hand in the console. The CD workflow redeploys on every green build, so an
+  env-var change made by hand would have been silently undone by the next
+  merge. `DEPLOY_WITH_GENERATION=1` re-arms it.
+- **Kept**: Cloud Run, the Firebase mirror, and every sealed object in B2. The
+  Devpost entry is public permanently and links to the live app, and the sealed
+  reels are what every "verify this yourself" claim rests on.
+
+`/health` now reports `mode:"live"`, `provider:"fake-genblaze"`,
+`storage:"B2Storage"`. That is the existing honest-degrade path, not a
+breakage: reels still build, stitch and seal with real SHA-256, with clips from
+the deterministic provider.
+
+Rollback anchors as at retirement: `cinemory-00033-j62` was serving,
+`cinemory-00032-vjr` kept behind it.
 
 ## 2026-08-03: the soundtrack is generated, not licensed (canonical)
 

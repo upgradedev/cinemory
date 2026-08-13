@@ -1,5 +1,16 @@
 # Cinemory — Backblaze Generative Media Hackathon submission
 
+> **Result: Winner, Feedback prize.** Judging closed 2026-08-11.
+> <https://devpost.com/software/cinemory>
+>
+> **Closed out 2026-08-13.** The copy below is the record of what was
+> submitted, so it is deliberately not rewritten to match today. One thing it
+> describes is no longer live: reels are composed by the deterministic offline
+> provider rather than a paid model, because a public URL wired to a per-render
+> account is an open meter. `/health` reports `provider:"fake-genblaze"`,
+> `storage:"B2Storage"`. Every sealed reel is still on B2 and still verifies.
+> See the README for why and how to re-arm.
+
 > Turn a set of photos into a scored, cinematic video reel — generated with
 > **Genblaze**, stored on **Backblaze B2**, and sealed with verifiable SHA-256
 > **provenance** on every output.
