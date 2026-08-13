@@ -13,6 +13,38 @@
 
 Built for the [Backblaze Generative Media Hackathon](https://backblaze-generative-media.devpost.com/).
 
+> ## Winner, Feedback prize
+>
+> Judging closed on 2026-08-11 and Cinemory won the **Feedback prize**:
+> <https://devpost.com/software/cinemory>
+>
+> ### Live generation is retired
+>
+> The app is still up and every sealed reel is still on B2, so anything you
+> can verify today you can still verify. What has been switched off is the
+> metered generation provider: a public URL wired to a per-render account is
+> an open meter with nobody watching it.
+>
+> `/health` now answers:
+>
+> ```json
+> {"status":"ok","service":"cinemory-api","mode":"live",
+>  "provider":"fake-genblaze","storage":"B2Storage"}
+> ```
+>
+> `fake-genblaze` is not a failure state. It is the same honest-degrade path
+> the app has always taken when a credential is absent, and it is why the core
+> action never returns a 500. Reels still build, still stitch and still seal
+> with real SHA-256; the clips inside them come from the deterministic offline
+> provider instead of a paid model.
+>
+> **`storage` still reads `B2Storage`**, so the provenance claims below are
+> not historical. Fetch a sealed manifest and re-hash it yourself.
+>
+> The demo video was recorded while generation was armed, so it shows the real
+> thing. Re-arming is one flag: `DEPLOY_WITH_GENERATION=1` on the deploy, plus
+> a funded key.
+
 ![Cinemory, generative media, provenance first: built with Genblaze, stored on Backblaze B2, sealed with SHA-256](demo/video-assets/cards/cinemory-01-thumbnail.png)
 
 > **Canonical repo:** [github.com/upgradedev/cinemory](https://github.com/upgradedev/cinemory)
@@ -22,12 +54,14 @@ Built for the [Backblaze Generative Media Hackathon](https://backblaze-generativ
 ## Live demo
 
 - **Cloud Run:** https://cinemory-595784992266.europe-west1.run.app, the API
-  (`/health`, `/occasions`, `POST /reels`) plus the React UI, running in
-  **live mode** (`/health` reports the effective backends: `mode:"live"`,
-  `provider:"genblaze"`, `storage:"B2Storage"`). **Real live generation is
-  proven** (2026-07-22): 8 completed Kling renders (~242s avg) and a real
-  h264 720p reel on B2, including a real generation on the live box's upload
-  path, see `demo/STATE.md` + `deploy/DEPLOYED.md`.
+  (`/health`, `/occasions`, `POST /reels`) plus the React UI. `/health` reports
+  the effective backends, which since the 2026-08-13 retirement are
+  `mode:"live"`, `provider:"fake-genblaze"`, `storage:"B2Storage"`.
+  **Live generation was proven while it ran** (2026-07-22): 8 completed Kling
+  renders (~242s avg) and a real h264 720p reel on B2, including a real
+  generation on the live box's upload path, see `demo/STATE.md` +
+  `deploy/DEPLOYED.md`. Those reels are still on B2 and still verify; what is
+  gone is the ability to bill a new one.
 - **Firebase mirror:** https://upgradegr-cinemory.web.app, the identical app.
 - **Demo video:** [`demo/cinemory-demo.mp4`](demo/cinemory-demo.mp4) (2:50, of
   which 95.9s, 56.5%, is live screen capture of this deployed app doing the

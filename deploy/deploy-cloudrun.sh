@@ -123,12 +123,26 @@ if [ "${CINEMORY_MODE}" = "live" ]; then
       --format='value(projectNumber)')-compute@developer.gserviceaccount.com}"
   fi
 
-  # env-var name → Secret Manager secret name
+  # env-var name → Secret Manager secret name. B2 stays wired: the sealed
+  # reels and manifests are what every "verify this yourself" claim rests on,
+  # and serving them read-only costs nothing.
   secret_map=(
     "B2_APPLICATION_KEY=${B2_APPLICATION_KEY_SECRET}"
     "B2_APPLICATION_KEY_ID=${B2_APPLICATION_KEY_ID_SECRET}"
-    "GMI_API_KEY=${GMI_API_KEY_SECRET}"
   )
+  # Live generation is RETIRED. Judging closed on 2026-08-11 and the GMI
+  # account is metered per render, so a public URL wired to it is an open
+  # meter with nobody watching it.
+  #
+  # A flag defaulting to off, not a deletion, for two reasons. It re-arms in
+  # one place if the app is ever picked back up. And it makes the retired
+  # state a property of the repo rather than a console tweak: the CD workflow
+  # redeploys on every green build, so unsetting the variable by hand would
+  # have been silently undone by the next merge, exactly as the --memory
+  # setting was before it was fixed here.
+  if [ "${DEPLOY_WITH_GENERATION:-0}" = "1" ]; then
+    secret_map+=("GMI_API_KEY=${GMI_API_KEY_SECRET}")
+  fi
   set_secrets=""
   for pair in "${secret_map[@]}"; do
     env_name="${pair%%=*}"; secret_name="${pair#*=}"
